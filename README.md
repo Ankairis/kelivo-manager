@@ -1,51 +1,51 @@
-# Kelivo 聊天记录管理
+# Kelivo Chat History Manager
 
-把 [Kelivo](https://github.com/) 聊天客户端备份变成**本地可浏览、可整理、可导回**的 Web 管理工具。纯前端，零后端：所有数据只存在浏览器 IndexedDB，**不上传任何服务器**。
+A local-first web tool to **browse, organize, and round-trip** chat backups from the [Kelivo](https://github.com/) chat client. Pure frontend, zero backend: all data stays in your browser's IndexedDB — **nothing is uploaded to any server**.
 
-> 在线实例：https://km.iriz.top（数据同样只存访问者自己的浏览器）
+> Live instance: https://km.iriz.top (data stays in each visitor's own browser)
 
-## 功能
+## Features
 
-- **导入** kelivo 备份 zip（或 chats.json），带进度条
-- **浏览/搜索**：会话列表 + 聊天气泡视图，全文搜索（标题 + 消息内容）、提供商/模型/日期/置顶过滤
-- **整理**：重命名、置顶、删除会话；编辑/删除单条消息、批量删消息；批量导出会话
-- **统计**：会话/消息/Token/活跃天数、近 30 天消息量、模型与提供商用量图表
-- **导出回写**：导出**完整 kelivo 备份 zip**（chats.json + settings.json + 资源），App 内「恢复备份」导回，字段零丢失（往返保真由测试保障）
-- **单会话导出** Markdown / JSON / HTML
-- **改动摘要**：整理后导出前展示改动清单
+- **Import** a Kelivo backup zip (or a bare `chats.json`) with a progress bar
+- **Browse & search**: conversation list + chat bubble view, full-text search (titles + message content), filter by provider / model / date range / pinned
+- **Organize**: rename, pin, and delete conversations; edit or delete individual messages; batch-delete messages; batch-export conversations
+- **Stats dashboard**: conversations / messages / tokens / active days, 30-day message volume, top models and providers
+- **Round-trip export**: produces a **complete Kelivo backup zip** (`chats.json` + `settings.json` + assets) that the Kelivo app's "restore backup" accepts, with zero field loss (guaranteed by tests)
+- **Per-conversation export** as Markdown / JSON / HTML
+- **Change summary**: a list of your edits shown before export
 
-## 技术栈
+## Tech Stack
 
 Vite · React 18 · TypeScript · Dexie (IndexedDB) · fflate · react-markdown · recharts · vitest
 
-## 开发
+## Development
 
 ```bash
 npm install
-npm run dev      # 本地 http://localhost:5173
-npm test         # 63 个测试（含往返保真）
-npm run build    # 构建到 dist/
+npm run dev      # http://localhost:5173
+npm test         # 60+ tests incl. round-trip fidelity
+npm run build    # outputs to dist/
 ```
 
-## 部署（Cloudflare Pages）
+## Deploy (Cloudflare Pages)
 
 ```bash
 npm run build
 npx wrangler pages deploy dist --project-name <name> --branch main
 ```
 
-纯静态站点，无环境变量、无绑定，也可直接上传 `dist/` 到任何静态托管。
+Fully static — no environment variables, no bindings. You can also upload `dist/` to any static host.
 
-## 数据安全
+## Data Safety
 
-- 全部数据在本机浏览器 IndexedDB，服务器零数据
-- 清浏览器数据前记得先「导出备份」
-- 原始备份 zip 是最安全保险，随时可重新导入还原
-- `test/fixtures/sample-chats.json` 是**脱敏的合成测试数据**，不含真实对话内容
+- All data lives in the browser's IndexedDB; the server holds zero data
+- Export a backup before clearing browser data
+- Your original backup zip is the safest fallback — re-import it any time to restore
+- `test/fixtures/sample-chats.json` is **sanitized synthetic test data** — it contains no real conversations
 
-## 测试
+## Tests
 
-往返保真是核心承诺：`npm test` 覆盖解析器校验、重建器逐字段一致性（fixture + 真实备份）、导出 zip 可恢复、编辑/删除/重命名对导出结果的影响。真实备份往返测试在检测到本地备份文件时自动运行，否则跳过。
+Round-trip fidelity is the core promise: `npm test` covers parser validation, rebuild byte-fidelity (fixture + real backup), export-zip restorability, and how edits/deletes/renames affect exports. The real-backup round-trip test auto-runs when a local backup is present and otherwise skips.
 
 ## License
 
